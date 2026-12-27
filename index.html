@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#060911" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AeroPulse" />
+  <title>AeroPulse GPS — Caminhada, Corrida &amp; Passos</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body data-theme="coral">
+  <div class="app-shell">
+
+    <!-- ==================== TAB 1: INÍCIO (ANÉIS 3D + SEMANA + CTA) ==================== -->
+    <section class="pane active" id="paneHome">
+      <div class="top-row">
+        <div>
+          <div class="brand-title">AERO<span>PULSE</span> GPS</div>
+          <div class="brand-sub" id="homeGreeting">Olá, Atleta • Pronto para a rota</div>
+        </div>
+        <button class="pill-btn" id="btnQuickTheme" title="Trocar tema visual">🎨 Tema</button>
+      </div>
+
+      <!-- 3D Concentric Rings Card -->
+      <div class="card rings-hero">
+        <div class="rings-svg-wrap" id="ringsBox"></div>
+        <div class="rings-legend" id="ringsLegend"></div>
+      </div>
+
+      <!-- Mode Selector + Giant Start CTA -->
+      <div class="mode-row" id="homeModes">
+        <button class="mode-chip" data-mode="walk">🚶 Caminhada</button>
+        <button class="mode-chip active" data-mode="run">🏃 Corrida</button>
+        <button class="mode-chip" data-mode="bike">🚴 Ciclismo</button>
+      </div>
+      <button class="cta-start" id="btnHomeStart">▶ INICIAR TREINO GPS</button>
+
+      <!-- Weekly Activity Card -->
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">📊 Atividade Semanal</span>
+          <span class="card-sub" id="weekSummaryTxt">0,0 km esta semana</span>
+        </div>
+        <div class="week-bars" id="weekBars"></div>
+      </div>
+
+      <!-- Last Workout Card -->
+      <div class="card" id="lastWorkoutCard">
+        <div class="card-hd" style="margin-bottom:8px">
+          <span class="card-title">🗺️ Último Percurso</span>
+          <span class="card-sub" id="lastWorkoutDate">—</span>
+        </div>
+        <div id="lastWorkoutBody"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: TREINAR (MAPA 3D + TELEMETRIA AO VIVO) ==================== -->
+    <section class="pane pane-map" id="paneTrack">
+      <div class="map-wrapper" id="mapWrapper">
+        <div id="liveMap"></div>
+
+        <div class="map-overlay-top">
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="gps-pill" id="gpsStatusPill">
+              <span class="gps-dot" id="gpsDot"></span>
+              <span id="gpsStatusText">GPS Pronto</span>
+            </div>
+            <button class="map-fab" id="btnTrackModeCycle" style="align-self:flex-start">🏃 Corrida ▾</button>
+          </div>
+          <div class="map-tools">
+            <button class="map-fab" id="btnMapLayer">🛰️ Satélite</button>
+            <button class="map-fab" id="btnMap3d">🧊 3D</button>
+            <button class="map-fab" id="btnCenterMap" title="Centralizar na minha posição">🎯</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Glass Telemetry Cockpit -->
+      <div class="cockpit-sheet">
+        <div class="cockpit-top">
+          <!-- Analog-Digital Neon Pace Speedometer Arc -->
+          <div class="pace-gauge">
+            <svg width="142" height="84" viewBox="0 0 142 84">
+              <defs>
+                <linearGradient id="pgGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#38BDF8" />
+                  <stop offset="50%" stop-color="#10F58A" />
+                  <stop offset="100%" stop-color="#FF5722" />
+                </linearGradient>
+              </defs>
+              <path d="M 16 74 A 55 55 0 0 1 126 74" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10" stroke-linecap="round" />
+              <path id="paceArcFill" d="M 16 74 A 55 55 0 0 1 126 74" fill="none" stroke="url(#pgGrad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="173" stroke-dashoffset="173" style="transition:stroke-dashoffset 0.4s ease" />
+            </svg>
+            <div class="pace-gauge-val">
+              <strong id="hudPace">--'--"</strong>
+              <span>Ritmo /km</span>
+            </div>
+          </div>
+
+          <div class="dist-hero">
+            <div class="dh-lbl">DISTÂNCIA PERCORRIDA</div>
+            <div class="dh-km"><span id="hudKm">0,00</span> <small>km</small></div>
+            <div class="dh-time" id="hudTime">00:00</div>
+          </div>
+        </div>
+
+        <div class="hud-grid4">
+          <div class="hud-box">
+            <strong id="hudSteps" style="color:var(--accent2)">0</strong>
+            <span>👟 Passos</span>
+          </div>
+          <div class="hud-box">
+            <strong id="hudKmh">0,0</strong>
+            <span>⚡ km/h</span>
+          </div>
+          <div class="hud-box">
+            <strong id="hudCadence">0</strong>
+            <span>🦶 spm</span>
+          </div>
+          <div class="hud-box">
+            <strong id="hudKcal" style="color:var(--accent3)">0</strong>
+            <span>🔥 kcal</span>
+          </div>
+        </div>
+
+        <div class="wave-strip">
+          <svg id="livePaceWave" viewBox="0 0 220 28" preserveAspectRatio="none">
+            <path d="M0,18 L220,18" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/>
+          </svg>
+          <span id="hudElev" style="font-size:10.5px;font-weight:800;color:var(--dim);white-space:nowrap">⛰️ +0m</span>
+          <button class="voice-toggle on" id="btnVoiceToggle">🔊 Voz ON</button>
+        </div>
+
+        <div class="ctrl-row">
+          <button class="btn-round" id="btnPocketLock" title="Modo Bolso (tela escura economizando bateria)">🔒</button>
+          <button class="btn-main-ctrl" id="btnMainTrack">▶ INICIAR GPS</button>
+          <button class="btn-round stop" id="btnStopTrack" title="Finalizar e salvar treino" style="display:none">■</button>
+        </div>
+
+        <div class="demo-hint-row" id="demoRow">
+          <span id="stepSourceHint">Pedômetro híbrido (Sensor + GPS)</span>
+          <button class="btn-demo" id="btnStartDemo">🧪 Simular Rota</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: HISTÓRICO & ANÁLISES ==================== -->
+    <section class="pane" id="paneHistory">
+      <div class="top-row">
+        <div>
+          <div class="brand-title">📊 Análises <span>&amp; Rotas</span></div>
+          <div class="brand-sub">Toque em qualquer treino para ver mapa, parciais e gerar card</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hud-grid4" id="histTotals"></div>
+      </div>
+
+      <div class="hist-list" id="histList"></div>
+    </section>
+
+    <!-- ==================== TAB 4: PERFIL, CONQUISTAS & CALIBRAÇÃO ==================== -->
+    <section class="pane" id="paneProfile">
+      <div class="top-row">
+        <div>
+          <div class="brand-title">🏆 Perfil <span>&amp; Metas</span></div>
+          <div class="brand-sub">Calibragem de passos, calorias, conquistas e visual</div>
+        </div>
+        <button class="pill-btn" id="btnInstallPwa" style="display:none;border-color:var(--accent);color:var(--accent)">📲 Instalar App</button>
+      </div>
+
+      <!-- Streak 7 days -->
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">🔥 Sequência da Semana</span>
+          <span class="card-sub" id="streakBadge">0 dias seguidos</span>
+        </div>
+        <div class="streak-row" id="streakRow"></div>
+      </div>
+
+      <!-- Achievements -->
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">🏅 Conquistas Desbloqueadas</span>
+          <span class="card-sub" id="achCount">0/6</span>
+        </div>
+        <div class="ach-grid" id="achGrid"></div>
+      </div>
+
+      <!-- Theme Switcher (Concept A vs Concept B) -->
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">🎨 Estilo Visual</span>
+          <span class="card-sub">Troque na hora</span>
+        </div>
+        <div class="theme-row">
+          <button class="theme-opt active" data-set-theme="coral">🔥 AeroStride<br><small style="color:#94A3B8">Coral &amp; Ciano</small></button>
+          <button class="theme-opt" data-set-theme="volt">⚡ PulseTrack<br><small style="color:#94A3B8">OLED &amp; Volt</small></button>
+        </div>
+      </div>
+
+      <!-- Biometrics Calibration -->
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-title">⚙️ Calibragem Pessoal</span>
+          <span class="card-sub">Passos e Kcal exatos</span>
+        </div>
+        <div class="form-grid">
+          <div class="f-field full">
+            <label>Seu Nome</label>
+            <input class="f-inp" id="inpName" type="text" placeholder="Seu nome" />
+          </div>
+          <div class="f-field">
+            <label>Altura (cm)</label>
+            <input class="f-inp" id="inpHeight" type="number" min="120" max="230" />
+          </div>
+          <div class="f-field">
+            <label>Peso (kg)</label>
+            <input class="f-inp" id="inpWeight" type="number" min="35" max="200" />
+          </div>
+          <div class="f-field">
+            <label>Meta Passos/dia</label>
+            <input class="f-inp" id="inpStepGoal" type="number" min="1000" max="50000" step="500" />
+          </div>
+          <div class="f-field">
+            <label>Meta KM/dia</label>
+            <input class="f-inp" id="inpKmGoal" type="number" min="1" max="50" step="0.5" />
+          </div>
+        </div>
+        <button class="cta-start" id="btnSaveProfile" style="height:46px;margin-top:12px;font-size:13.5px">💾 Salvar Calibragem</button>
+      </div>
+    </section>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="tabbar">
+      <button class="tbtn active" data-tab="paneHome"><span class="ico">⚡</span>Início</button>
+      <button class="tbtn" data-tab="paneTrack"><span class="ico">📍</span>Treinar</button>
+      <button class="tbtn" data-tab="paneHistory"><span class="ico">📊</span>Análises</button>
+      <button class="tbtn" data-tab="paneProfile"><span class="ico">🏆</span>Perfil</button>
+    </nav>
+  </div>
+
+  <!-- MODAL RESUMO DO TREINO + CARD COMPARTILHÁVEL -->
+  <div class="modal-bg hidden" id="summaryModal">
+    <div class="modal-sheet">
+      <div class="card-hd" style="margin-bottom:2px">
+        <div>
+          <div class="brand-title" style="font-size:17px" id="sumTitle">Resumo do Treino</div>
+          <div class="brand-sub" id="sumSub">—</div>
+        </div>
+        <button class="pill-btn" id="btnCloseSummary">✕</button>
+      </div>
+
+      <div id="summaryMap"></div>
+
+      <div class="hud-grid4" id="sumStats"></div>
+
+      <div class="card" style="padding:12px 14px">
+        <div class="card-hd" style="margin-bottom:6px">
+          <span class="card-title">📈 Curva de Ritmo</span>
+          <span class="card-sub" id="sumElevLbl">Elevação +0m</span>
+        </div>
+        <svg id="sumPaceChart" width="100%" height="68" viewBox="0 0 320 68"></svg>
+      </div>
+
+      <div class="card" style="padding:12px 14px" id="sumSplitsCard">
+        <div class="card-hd" style="margin-bottom:6px">
+          <span class="card-title">⏱️ Parciais por Quilômetro</span>
+          <span class="card-sub" id="sumSplitsSub">—</span>
+        </div>
+        <div id="sumSplitsList"></div>
+      </div>
+
+      <button class="cta-start" id="btnShareCard" style="height:52px">📸 Compartilhar Card (WhatsApp / Insta)</button>
+      <button class="pill-btn" id="btnDeleteWorkout" style="justify-content:center;color:#FCA5A5;border-color:rgba(239,68,68,0.35)">🗑️ Excluir este treino</button>
+    </div>
+  </div>
+
+  <!-- MODO BOLSO OLED (MANTÉM TELA ACESA SEM GASTAR BATERIA E SEM TOQUES ACIDENTAIS) -->
+  <div class="pocket-lock hidden" id="pocketLock">
+    <div style="font-size:11.5px;font-weight:800;color:#64748B;letter-spacing:0.1em">MODO BOLSO • GPS ATIVO</div>
+    <div class="pl-km" id="plKm">0,00 km</div>
+    <div class="pl-sub" id="plSub">00:00 • 0 passos • --'--" /km</div>
+    <button class="pl-unlock" id="btnPocketUnlock">🔓 Toque 2x para desbloquear</button>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/tracker.js"></script>
+  <script src="./js/sharecard.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
