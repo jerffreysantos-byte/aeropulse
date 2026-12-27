@@ -24,7 +24,10 @@
           <div class="brand-title">AERO<span>PULSE</span> GPS</div>
           <div class="brand-sub" id="homeGreeting">Olá, Atleta • Pronto para a rota</div>
         </div>
-        <button class="pill-btn" id="btnQuickTheme" title="Trocar tema visual">🎨 Tema</button>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="pill-btn" id="btnHomeInstall" style="border-color:var(--accent);color:var(--accent)">📲 Instalar</button>
+          <button class="pill-btn" id="btnQuickTheme" title="Trocar tema visual">🎨</button>
+        </div>
       </div>
 
       <!-- 3D Concentric Rings Card -->
@@ -280,6 +283,39 @@
 
       <button class="cta-start" id="btnShareCard" style="height:52px">📸 Compartilhar Card (WhatsApp / Insta)</button>
       <button class="pill-btn" id="btnDeleteWorkout" style="justify-content:center;color:#FCA5A5;border-color:rgba(239,68,68,0.35)">🗑️ Excluir este treino</button>
+    </div>
+  </div>
+
+  <!-- MODAL GUIA DE INSTALAÇÃO NA TELA INICIAL -->
+  <div class="modal-bg hidden" id="installModal">
+    <div class="modal-sheet" style="gap:14px">
+      <div class="card-hd" style="margin-bottom:0">
+        <div>
+          <div class="brand-title" style="font-size:17px">📲 Instalar <span>AeroPulse</span></div>
+          <div class="brand-sub">Fica com ícone na tela inicial e abre em tela cheia sem navegador</div>
+        </div>
+        <button class="pill-btn" id="btnCloseInstall">✕</button>
+      </div>
+      <div id="installNativeBox" style="display:none">
+        <button class="cta-start" id="btnTriggerInstall" style="height:52px">📲 INSTALAR AGORA NO CELULAR</button>
+      </div>
+      <div class="card" style="padding:13px 14px">
+        <div class="card-title" style="margin-bottom:8px;color:var(--accent2)">🤖 No Android (Google Chrome):</div>
+        <div style="font-size:12.5px;color:#E2E8F0;line-height:1.55">
+          1. Se abriu pelo WhatsApp/SeaTalk, toque nos <strong>3 pontinhos (⋮)</strong> → <strong>Abrir no Chrome</strong>.<br>
+          2. No Chrome, toque nos <strong>3 pontinhos (⋮)</strong> no canto superior direito.<br>
+          3. Toque em <strong>Instalar aplicativo</strong> (ou <em>Adicionar à tela inicial</em>) → <strong>Instalar</strong>.<br>
+          ✅ O ícone <strong>AeroPulse</strong> vai aparecer na sua tela inicial igual app baixado!
+        </div>
+      </div>
+      <div class="card" style="padding:13px 14px">
+        <div class="card-title" style="margin-bottom:8px;color:var(--accent)">🍎 No iPhone (Safari):</div>
+        <div style="font-size:12.5px;color:#E2E8F0;line-height:1.55">
+          1. Abra o link no <strong>Safari</strong>.<br>
+          2. Toque no botão <strong>Compartilhar (↑)</strong> na barra inferior.<br>
+          3. Role e toque em <strong>Adicionar à Tela de Início</strong> → <strong>Adicionar</strong>.
+        </div>
+      </div>
     </div>
   </div>
 

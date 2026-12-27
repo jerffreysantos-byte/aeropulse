@@ -685,17 +685,44 @@
   });
 
   // PWA Install Prompt & Service Worker
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) {
+    $('btnHomeInstall').style.display = 'none';
+  }
+
+  function handleInstallClick() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then((choice) => {
+        if (choice && choice.outcome === 'accepted') {
+          showToast('✅ AeroPulse instalado na tela inicial!');
+          $('btnHomeInstall').style.display = 'none';
+          $('btnInstallPwa').style.display = 'none';
+        }
+        deferredPrompt = null;
+      });
+    } else {
+      $('installNativeBox').style.display = 'none';
+      $('installModal').classList.remove('hidden');
+    }
+  }
+
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
     $('btnInstallPwa').style.display = 'inline-flex';
+    $('btnHomeInstall').style.display = 'inline-flex';
+    $('installNativeBox').style.display = 'block';
   });
-  $('btnInstallPwa').addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    $('btnInstallPwa').style.display = 'none';
+  $('btnHomeInstall').addEventListener('click', handleInstallClick);
+  $('btnInstallPwa').addEventListener('click', handleInstallClick);
+  $('btnTriggerInstall').addEventListener('click', () => {
+    $('installModal').classList.add('hidden');
+    handleInstallClick();
+  });
+  $('btnCloseInstall').addEventListener('click', () => $('installModal').classList.add('hidden'));
+  $('installModal').addEventListener('click', (e) => {
+    if (e.target.id === 'installModal') $('installModal').classList.add('hidden');
   });
 
   if ('serviceWorker' in navigator) {
